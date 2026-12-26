@@ -41,6 +41,8 @@ jobs:
             runs/layout/final/
             runs/layout/**/reports/
             runs/layout/*-openroad-stapostpnr/**/checks.rpt
+            runs/layout/*-openroad-stapostpnr/**/min.rpt
+            runs/layout/*-openroad-stapostpnr/**/max.rpt
             runs/layout/*-openroad-stapostpnr/**/*.rpt.gz
             runs/layout/*-openroad-stapostpnr/**/*.log
             runs/layout/*-openroad-stapostpnr/**/*.txt

@@ -24,7 +24,10 @@ foreach net [[ord::get_db_block] getNets] {
     set old [[$driver getMaster] getName]
     if {![regexp {^sky130_fd_sc_hd__(.+)_1$} $old -> kind]} {continue}
     set span [expr {double($xhi-$xlo+$yhi-$ylo)/[[ord::get_db_block] getDbUnitsPerMicron]}]
-    if {$kind in {buf clkbuf}} {
+    if {$kind in {o41ai a2111oi a211oi o31ai nor3 nor4}} {
+        # Weak pull-up stacks also failed on short, diode-loaded branches.
+        set size 4
+    } elseif {$kind in {buf clkbuf}} {
         if {$span < 78} {continue}
         set size [expr {$span > 125 ? 4 : 2}]
     } elseif {[regexp {^(a2|a3|o2|o3|o4|nor|nand|xnor|xor|mux|and|or|inv)} $kind]} {
@@ -33,6 +36,9 @@ foreach net [[ord::get_db_block] getNets] {
         set size [expr {$span > 100 ? 4 : 2}]
     } else {continue}
     set master [[ord::get_db] findMaster "sky130_fd_sc_hd__${kind}_$size"]
+    if {$size == 4 && ($master eq "NULL" || $master eq "")} {
+        set master [[ord::get_db] findMaster "sky130_fd_sc_hd__${kind}_2"]
+    }
     if {$master ne "NULL" && $master ne ""} {lappend swaps [list $driver $master]}
 }
 foreach pair $swaps {
