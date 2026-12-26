@@ -1,0 +1,12 @@
+{
+  "DESIGN_NAME": "soc",
+  "VERILOG_FILES": ["dir::rtl/pe.sv", "dir::rtl/array.sv", "dir::rtl/controller.sv", "dir::rtl/cpu.sv", "dir::rtl/soc.sv"],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 40,
+  "FP_CORE_UTIL": 30,
+  "PL_TARGET_DENSITY_PCT": 45,
+  "RUN_MAGIC_DRC": true,
+  "RUN_LVS": true,
+  "RUN_MAGIC_STREAMOUT": true,
+  "RUN_KLAYOUT_STREAMOUT": true
+}
