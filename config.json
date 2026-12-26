@@ -1,12 +1,30 @@
 {
   "DESIGN_NAME": "soc",
-  "VERILOG_FILES": ["dir::rtl/pe.sv", "dir::rtl/array.sv", "dir::rtl/controller.sv", "dir::rtl/cpu.sv", "dir::rtl/soc.sv"],
+  "VERILOG_FILES": [
+    "dir::rtl/pe.sv",
+    "dir::rtl/array.sv",
+    "dir::rtl/controller.sv",
+    "dir::rtl/cpu.sv",
+    "dir::rtl/soc.sv"
+  ],
   "CLOCK_PORT": "clk",
   "CLOCK_PERIOD": 40,
-  "FP_CORE_UTIL": 30,
-  "PL_TARGET_DENSITY_PCT": 45,
+  "FP_CORE_UTIL": 23,
+  "PL_TARGET_DENSITY_PCT": 37,
   "RUN_MAGIC_DRC": true,
   "RUN_LVS": true,
   "RUN_MAGIC_STREAMOUT": true,
-  "RUN_KLAYOUT_STREAMOUT": true
+  "RUN_KLAYOUT_STREAMOUT": true,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 220,
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 15,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 35,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 150,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 20,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 35,
+  "RUN_HEURISTIC_DIODE_INSERTION": true,
+  "HEURISTIC_ANTENNA_THRESHOLD": 18,
+  "DIODE_ON_PORTS": "both",
+  "PNR_SDC_FILE": "dir::asic/implementation.sdc",
+  "CTS_SINK_CLUSTERING_SIZE": 4
 }

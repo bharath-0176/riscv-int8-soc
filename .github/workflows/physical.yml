@@ -33,6 +33,10 @@ jobs:
             flow.log
             runs/layout/final/
             runs/layout/**/reports/
+            runs/layout/*-openroad-stapostpnr/**/*.rpt
+            runs/layout/*-openroad-stapostpnr/**/*.rpt.gz
+            runs/layout/*-openroad-stapostpnr/**/*.log
+            runs/layout/*-openroad-stapostpnr/**/*.txt
             runs/layout/**/state_out.json
             runs/layout/*.log
             runs/layout/config.json
