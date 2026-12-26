@@ -22,9 +22,16 @@ foreach net [[ord::get_db_block] getNets] {
     set driver [lindex $drivers 0]
     if {[string match "hold*" [$driver getName]]} {continue}
     set old [[$driver getMaster] getName]
-    if {![regexp {^sky130_fd_sc_hd__(.+)_1$} $old -> kind]} {continue}
+    # Run 51968211768: two drivers account for all eight failing pins.
+    # The remaining antenna sink already had a diode. Increase gate area
+    # on its met1 branch (406.83 versus a limit of 400).
+    if {$old eq "sky130_fd_sc_hd__o41ai_2"} {
+        set kind o41ai
+    } elseif {![regexp {^sky130_fd_sc_hd__(.+)_1$} $old -> kind]} {continue}
     set span [expr {double($xhi-$xlo+$yhi-$ylo)/[[ord::get_db_block] getDbUnitsPerMicron]}]
-    if {$kind in {o41ai a2111oi a211oi o31ai nor3 nor4}} {
+    if {$kind eq "or2" && [$driver getName] eq "_28600_"} {
+        set size 2
+    } elseif {$kind in {a221oi o41ai a2111oi a211oi o31ai nor3 nor4}} {
         # Weak pull-up stacks also failed on short, diode-loaded branches.
         set size 4
     } elseif {$kind in {buf clkbuf}} {
