@@ -27,5 +27,6 @@
   "DIODE_ON_PORTS": "both",
   "PNR_SDC_FILE": "dir::asic/implementation.sdc",
   "CTS_SINK_CLUSTERING_SIZE": 7,
-  "SIGNOFF_SDC_FILE": "dir::asic/signoff.sdc"
+  "SIGNOFF_SDC_FILE": "dir::asic/signoff.sdc",
+  "CTS_CLK_MAX_WIRE_LENGTH": 80
 }
