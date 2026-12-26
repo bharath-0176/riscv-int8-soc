@@ -1,5 +1,14 @@
 # RISC-V SoC with a 4×4 INT8 systolic array
 
+## Electrical closure experiments
+
+[Report](docs/Research-report.pdf) · [Slides](docs/Presentation.pptx) · [Metrics](reports/closure)
+
+The [diode and sizing experiment](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/51959691120) cleared all antenna, capacitance and fanout violations. It passed routing, Magic and KLayout DRC, Netgen LVS, GDS XOR and setup timing. It failed the electrical audit with 64 slew and 194 hold violations. The [earlier layout](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/51947867364) passed hold with 8 antenna nets and 83 slew violations. Both are research layouts.
+
+Run the SKY130 physical design workflow to reproduce the current branch. The implementation targets in `asic/implementation.sdc` guide optimization. Independent checks use `asic/signoff.sdc` and `asic/audit.py` across nine timing corners. Historical results below refer to their original commits.
+
+
 A five-stage integer CPU controls 16 signed multiply-accumulate units through memory-mapped registers. The experiment asks how much time a small matrix multiply saves once the processor has moved every input and output.
 
 [Research report](docs/Research-report.pdf) · [Presentation](docs/Presentation.pptx) · [RTL test results](reports/tests.txt)
@@ -88,4 +97,4 @@ This is a research layout. Electrical violations remain despite the successful g
 | Maximum slew violations | 347 | 674 |
 | Instance area in mm² | 0.375 | 0.488 |
 
-The second layout reduced antenna violations by 92.4% but nearly doubled the worst slew count. The baseline remains the default. Neither design has electrical sign-off. Reproduce the experiment at commit 8e5760c or replace the root config.json with the copy in reports/repair. See the [second metrics](reports/repair/metrics.json) and [comparison release](https://github.com/bharath-0176/riscv-int8-soc/releases/tag/sky130-comparison).
+The second layout reduced antenna violations by 92.4% but nearly doubled the worst slew count. The first layout served as the comparison baseline. Neither design has electrical sign-off. Reproduce the experiment at commit 8e5760c or replace the root config.json with the copy in reports/repair. See the [second metrics](reports/repair/metrics.json) and [comparison release](https://github.com/bharath-0176/riscv-int8-soc/releases/tag/sky130-comparison).
