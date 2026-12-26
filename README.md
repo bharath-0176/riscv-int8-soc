@@ -56,6 +56,23 @@ The controller staggers row and column inputs. Term k reaches cell (i,j) at step
 - [ECP5 routing log](reports/route.log) covers the fixed self-test in fpga/demo.sv. Do not flash automatically assigned pins. Supply board constraints and verify the clock and I/O voltages first.
 - [SKY130 mapping log](reports/sky.log) covers the full SoC with an external instruction port. The [mapped simulation](reports/skytest.txt) checks an all-ones product at zero delay.
 - Run scripts/implement.sh with YoWASP Yosys 0.72.0.0.post1310 and nextpnr-ecp5 0.11.1.0.post826 after saving the [SKY130 HD Liberty file](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/master/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib) as build/sky.lib. See [library checksum](asic/sky.sha256).
-- The [physical workflow](.github/workflows/physical.yml) targets the SoC core at 40 ns using OpenLane 2.3.10 and sky130A. Launch it manually in Actions. The sky130-results artifact includes diagnostics even on failure. Check the job conclusion, GDSII, timing reports, Magic DRC and Netgen LVS before citing layout results. The initial release establishes synthesis only.
+- The [physical workflow](.github/workflows/physical.yml) targets the SoC core at 40 ns using OpenLane 2.3.10 and sky130A. Launch it manually in Actions. The sky130-results artifact includes diagnostics even on failure. Check the job conclusion, GDSII, timing reports, Magic DRC and Netgen LVS before citing layout results. See the verified layout below.
 
 Optional operand isolation reduced multiplier output transitions by 72.4% in a single-cell 25% duty-cycle experiment. This does not measure total power.
+
+## SKY130 physical design
+
+[OpenLane run 51927601560](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/51927601560) produced a routed SoC core from commit 8a4d5f1. The 1.061 mm² floorplan includes 0.375 mm² of instances. The two area figures describe the physical build, which uses a different optimization flow from the standalone mapping experiment.
+
+![KLayout view of metal layers 1 through 5](docs/metal.png)
+
+| Check | Observed result |
+|---|---|
+| Detailed routing | 14,857 initial markers, zero by iteration six |
+| Magic DRC and KLayout DRC | Zero errors in each |
+| Netgen LVS | Circuits match uniquely |
+| Magic and KLayout stream-out XOR | Zero differences |
+| Worst setup and hold slack at 40 ns | +18.002 ns and +0.110 ns |
+| Remaining electrical issues | 66 antenna nets, 347 slew violations, 28 capacitance violations |
+
+This is a research layout. Electrical violations remain despite the successful geometry, connectivity and timing checks. See the [metrics](reports/physical/metrics.json), [LVS report](reports/physical/lvs.netgen.rpt) and [GDSII download](https://github.com/bharath-0176/riscv-int8-soc/releases/download/sky130-v1/soc.gds.gz). Verify the decompressed layout with reports/physical/SHA256SUMS. Render the five metal layers with Python and KLayout 0.30.14 using `python asic/render.py soc.gds metal.png`.
