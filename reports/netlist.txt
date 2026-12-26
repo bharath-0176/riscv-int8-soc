@@ -1,0 +1,5 @@
+python3 sim/programs.py
+iverilog -g2012 -s netlist_tb -o build/netcheck build/soc.v sim/netlist_tb.sv
+vvp build/netcheck
+PASS netlist all-ones matrix
+sim/netlist_tb.sv:28: $finish called at 920 (1s)

@@ -1,0 +1,48 @@
+mkdir -p build
+sh scripts/reference.sh > build/reference.txt
+iverilog -g2012 -Wall -s soc_tb -o build/soc rtl/*.sv sim/soc_tb.sv
+vvp build/soc
+PASS SoC 32 products, 512 outputs, last run 46 cycles
+sim/soc_tb.sv:47: $finish called at 15040 (1s)
+python3 sim/programs.py
+iverilog -g2012 -s bench -o build/bench rtl/*.sv sim/bench.sv
+vvp build/bench
+hw=0 cycles=3172
+hw=1 cycles=91
+PASS both ROMs 32 matrices each
+sim/bench.sv:36: $finish called at 1044800 (1s)
+mkdir -p build
+python3 sim/isa.py
+iverilog -g2012 -s isa_tb -o build/isa rtl/*.sv sim/isa_tb.sv
+vvp build/isa
+PASS 40 directed CPU checks
+sim/isa_tb.sv:22: $finish called at 1450 (1s)
+mkdir -p build
+iverilog -g2012 -s activity -o build/activity rtl/pe.sv sim/activity.sv
+vvp build/activity
+PE product bit flips: baseline=7758 isolated=2144
+sim/activity.sv:31: $finish called at 10250 (1s)
+/Library/Developer/CommandLineTools/usr/bin/make test controller N=2
+mkdir -p build
+python3 sim/vectors.py 2 > build/vectors.txt
+iverilog -g2012 -Wall -s tb -Ptb.N=2 -o build/test rtl/*.sv sim/tb.sv
+vvp build/test 
+PASS N=2: 104 matrix products
+sim/tb.sv:41: $finish called at 6040 (1s)
+mkdir -p build
+iverilog -g2012 -Wall -s controller_tb -Pcontroller_tb.N=2 -o build/controller rtl/*.sv sim/controller_tb.sv
+vvp build/controller
+PASS controller N=2 100 products
+sim/controller_tb.sv:40: $finish called at 6010 (1s)
+/Library/Developer/CommandLineTools/usr/bin/make test controller N=4
+mkdir -p build
+python3 sim/vectors.py 4 > build/vectors.txt
+iverilog -g2012 -Wall -s tb -Ptb.N=4 -o build/test rtl/*.sv sim/tb.sv
+vvp build/test 
+PASS N=4: 104 matrix products
+sim/tb.sv:41: $finish called at 13530 (1s)
+mkdir -p build
+iverilog -g2012 -Wall -s controller_tb -Pcontroller_tb.N=4 -o build/controller rtl/*.sv sim/controller_tb.sv
+vvp build/controller
+PASS controller N=4 100 products
+sim/controller_tb.sv:40: $finish called at 12010 (1s)

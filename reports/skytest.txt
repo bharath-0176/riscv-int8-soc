@@ -1,0 +1,2 @@
+PASS netlist all-ones matrix
+sim/netlist_tb.sv:28: $finish called at 920 (1s)
