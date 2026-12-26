@@ -18,6 +18,13 @@ jobs:
           python-version: '3.11'
       - name: Install OpenLane
         run: python -m pip install openlane==2.3.10
+      - name: Download the exact SKY130 PDK with authenticated release requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          volare enable --pdk sky130 0fe599b2afb6708d281543108caf8310912f54af \
+            -l sky130_fd_io -l sky130_fd_pr -l sky130_fd_sc_hd \
+            -l sky130_fd_sc_hvl -l sky130_ml_xx_hd -l sky130_sram_macros
       - name: Route and verify the full SoC
         run: |
           set -o pipefail
