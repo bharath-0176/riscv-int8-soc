@@ -9,8 +9,8 @@
   ],
   "CLOCK_PORT": "clk",
   "CLOCK_PERIOD": 40,
-  "FP_CORE_UTIL": 23,
-  "PL_TARGET_DENSITY_PCT": 37,
+  "FP_CORE_UTIL": 18,
+  "PL_TARGET_DENSITY_PCT": 28,
   "RUN_MAGIC_DRC": true,
   "RUN_LVS": true,
   "RUN_MAGIC_STREAMOUT": true,
@@ -28,5 +28,6 @@
   "PNR_SDC_FILE": "dir::asic/implementation.sdc",
   "CTS_SINK_CLUSTERING_SIZE": 7,
   "SIGNOFF_SDC_FILE": "dir::asic/signoff.sdc",
-  "CTS_CLK_MAX_WIRE_LENGTH": 80
+  "CTS_CLK_MAX_WIRE_LENGTH": 80,
+  "GRT_ADJUSTMENT": 0.22
 }

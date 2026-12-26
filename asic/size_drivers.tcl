@@ -25,11 +25,12 @@ foreach net [[ord::get_db_block] getNets] {
     if {![regexp {^sky130_fd_sc_hd__(.+)_1$} $old -> kind]} {continue}
     set span [expr {double($xhi-$xlo+$yhi-$ylo)/[[ord::get_db_block] getDbUnitsPerMicron]}]
     if {$kind in {buf clkbuf}} {
-        if {$span < 30} {continue}
-        set size [expr {$span > 75 ? 4 : 2}]
+        if {$span < 78} {continue}
+        set size [expr {$span > 125 ? 4 : 2}]
     } elseif {[regexp {^(a2|a3|o2|o3|o4|nor|nand|xnor|xor|mux|and|or|inv)} $kind]} {
-        if {$span < 18 && [llength $pins] < 3} {continue}
-        set size [expr {$span > 60 ? 4 : 2}]
+        set sensitive [regexp {^(o41ai|a2111oi|a211oi|a22o|a31o)} $kind]
+        if {$span < 70 && (!$sensitive || $span < 20)} {continue}
+        set size [expr {$span > 100 ? 4 : 2}]
     } else {continue}
     set master [[ord::get_db] findMaster "sky130_fd_sc_hd__${kind}_$size"]
     if {$master ne "NULL" && $master ne ""} {lappend swaps [list $driver $master]}
