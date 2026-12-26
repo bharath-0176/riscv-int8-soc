@@ -76,3 +76,16 @@ Optional operand isolation reduced multiplier output transitions by 72.4% in a s
 | Remaining electrical issues | 66 antenna nets, 347 slew violations, 28 capacitance violations |
 
 This is a research layout. Electrical violations remain despite the successful geometry, connectivity and timing checks. See the [metrics](reports/physical/metrics.json), [LVS report](reports/physical/lvs.netgen.rpt) and [GDSII download](https://github.com/bharath-0176/riscv-int8-soc/releases/download/sky130-v1/soc.gds.gz). Verify the decompressed layout with reports/physical/SHA256SUMS. Render the five metal layers with Python and KLayout 0.30.14 using `python asic/render.py soc.gds metal.png`.
+
+## Electrical repair experiment
+
+[Run 51934025974](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/51934025974) tested [shorter wire segments, larger repair margins and extra diodes](reports/repair/config.json) with the same RTL and clock. The [second layout](docs/repair.png) passed both DRC tools and Netgen LVS. Its worst setup and hold slack were +9.866 ns and +0.090 ns.
+
+| Metric | Baseline | Repair experiment |
+|---|---:|---:|
+| Antenna nets in violation | 66 | 5 |
+| Maximum capacitance violations | 28 | 0 |
+| Maximum slew violations | 347 | 674 |
+| Instance area in mm² | 0.375 | 0.488 |
+
+The second layout reduced antenna violations by 92.4% but nearly doubled the worst slew count. The baseline remains the default. Neither design has electrical sign-off. Reproduce the experiment at commit 8e5760c or replace the root config.json with the copy in reports/repair. See the [second metrics](reports/repair/metrics.json) and [comparison release](https://github.com/bharath-0176/riscv-int8-soc/releases/tag/sky130-comparison).
