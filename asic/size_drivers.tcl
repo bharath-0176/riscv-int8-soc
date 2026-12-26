@@ -1,0 +1,41 @@
+# Run with Liberty and the routed design loaded. Make like-for-like changes
+# before re-legalization, so diode insertion only touches diode instances.
+set swaps {}
+foreach net [[ord::get_db_block] getNets] {
+    if {[$net isSpecial] || [$net getSigType] ne "SIGNAL"} {continue}
+    set drivers {}
+    set xlo 2147483647
+    set ylo 2147483647
+    set xhi -2147483647
+    set yhi -2147483647
+    set pins [$net getITerms]
+    foreach pin $pins {
+        set obj [$pin getInst]
+        if {[[$pin getMTerm] getIoType] eq "OUTPUT"} {lappend drivers $obj}
+        lassign [$obj getLocation] x y
+        set xlo [expr {min($xlo,$x)}]
+        set xhi [expr {max($xhi,$x)}]
+        set ylo [expr {min($ylo,$y)}]
+        set yhi [expr {max($yhi,$y)}]
+    }
+    if {[llength $drivers]!=1} {continue}
+    set driver [lindex $drivers 0]
+    if {[string match "hold*" [$driver getName]]} {continue}
+    set old [[$driver getMaster] getName]
+    if {![regexp {^sky130_fd_sc_hd__(.+)_1$} $old -> kind]} {continue}
+    set span [expr {double($xhi-$xlo+$yhi-$ylo)/[[ord::get_db_block] getDbUnitsPerMicron]}]
+    if {$kind in {buf clkbuf}} {
+        if {$span < 30} {continue}
+        set size [expr {$span > 75 ? 4 : 2}]
+    } elseif {[regexp {^(a2|a3|o2|o3|o4|nor|nand|xnor|xor|mux|and|or|inv)} $kind]} {
+        if {$span < 18 && [llength $pins] < 3} {continue}
+        set size [expr {$span > 60 ? 4 : 2}]
+    } else {continue}
+    set master [[ord::get_db] findMaster "sky130_fd_sc_hd__${kind}_$size"]
+    if {$master ne "NULL" && $master ne ""} {lappend swaps [list $driver $master]}
+}
+foreach pair $swaps {
+    lassign $pair driver master
+    $driver swapMaster $master
+}
+puts "Applied [llength $swaps] driver sizing requests before legalization"

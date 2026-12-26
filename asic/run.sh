@@ -4,7 +4,7 @@ image=ghcr.io/efabless/openlane2:2.3.10
 docker pull "$image"
 mkdir -p build/overlay
 mounts=()
-for file in openroad/cts.tcl odbpy/diodes.py; do
+for file in openroad/cts.tcl openroad/repair_design_postgrt.tcl odbpy/diodes.py; do
   target=$(docker run --rm "$image" sh -c "find /nix/store -path '*/openlane/scripts/$file' -print -quit")
   test -n "$target"
   echo "Preparing $target"
