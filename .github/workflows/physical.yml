@@ -21,7 +21,7 @@ jobs:
       - name: Route and verify the full SoC
         run: |
           set -o pipefail
-          openlane --docker-no-tty --dockerized --pdk sky130A --jobs 2 --run-tag layout config.json 2>&1 | tee flow.log
+          bash asic/run.sh 2>&1 | tee flow.log
       - name: Check physical evidence
         run: python asic/audit.py runs/layout/final
       - uses: actions/upload-artifact@v4
@@ -33,7 +33,7 @@ jobs:
             flow.log
             runs/layout/final/
             runs/layout/**/reports/
-            runs/layout/*-openroad-stapostpnr/**/*.rpt
+            runs/layout/*-openroad-stapostpnr/**/checks.rpt
             runs/layout/*-openroad-stapostpnr/**/*.rpt.gz
             runs/layout/*-openroad-stapostpnr/**/*.log
             runs/layout/*-openroad-stapostpnr/**/*.txt
