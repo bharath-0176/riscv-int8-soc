@@ -35,7 +35,10 @@ foreach net [[ord::get_db_block] getNets] {
         set kind o41ai
     } elseif {![regexp {^sky130_fd_sc_hd__(.+)_1$} $old -> kind]} {continue}
     set span [expr {double($xhi-$xlo+$yhi-$ylo)/[[ord::get_db_block] getDbUnitsPerMicron]}]
-    if {$kind eq "or2" && [$driver getName] eq "_28600_"} {
+    # Run 52063373623: net24870 at _21094_/A1 reached 410.53 on met1.
+    if {$kind eq "mux2" && [$driver getName] eq "_21094_"} {
+        set size 4
+    } elseif {$kind eq "or2" && [$driver getName] eq "_28600_"} {
         set size 2
     } elseif {$kind in {a221oi o41ai a2111oi a211oi o31ai nor3 nor3b nor4}} {
         # Weak pull-up stacks also failed on short, diode-loaded branches.

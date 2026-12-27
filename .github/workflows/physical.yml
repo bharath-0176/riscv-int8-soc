@@ -31,6 +31,16 @@ jobs:
           bash asic/run.sh 2>&1 | tee flow.log
       - name: Check physical evidence
         run: python asic/audit.py runs/layout/final
+      - name: Publish compact verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: closure-evidence
+          retention-days: 7
+          path: |
+            runs/layout/final/metrics.json
+            runs/layout/*-openroad-checkantennas-1/reports/antenna_summary.rpt
+            runs/layout/*-openroad-stapostpnr/**/checks.rpt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
