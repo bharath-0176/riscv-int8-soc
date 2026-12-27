@@ -4,7 +4,7 @@
 
 [Report](docs/Research-report.pdf) · [Slides](docs/Presentation.pptx) · [Metrics](reports/closure)
 
-The [diode and sizing experiment](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/51959691120) cleared all antenna, capacitance and fanout violations. It passed routing, Magic and KLayout DRC, Netgen LVS, GDS XOR and setup timing. It failed the electrical audit with 64 slew and 194 hold violations. The [earlier layout](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/51947867364) passed hold with 8 antenna nets and 83 slew violations. Both are research layouts.
+[Run 52077788417](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/52077788417) passed all nine corners for setup, hold, slew, capacitance and fanout. Magic and KLayout DRC, Netgen LVS and GDS XOR passed. One metal 3 antenna violation remains on instruction bit 20. This research layout failed the strict audit.
 
 Run the SKY130 physical design workflow to reproduce the current branch. The implementation targets in `asic/implementation.sdc` guide optimization. Independent checks use `asic/signoff.sdc` and `asic/audit.py` across nine timing corners. Historical results below refer to their original commits.
 
