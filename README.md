@@ -1,17 +1,24 @@
 # RISC-V SoC with a 4×4 INT8 systolic array
 
-## Electrical closure experiments
+A five-stage integer CPU controls 16 signed multiply-accumulate units through memory-mapped registers. The accelerated program ran in 91 simulated cycles versus 3,172 for the software baseline on the first input pair.
 
-[Report](docs/Research-report.pdf) · [Slides](docs/Presentation.pptx) · [Metrics](reports/closure)
+[Research report](docs/Research-report.pdf) · [Slides](docs/Presentation.pptx) · [RTL tests](reports/tests.txt) · [Final metrics](reports/closure/52094029430.json)
 
-[Run 52077788417](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/52077788417) passed all nine corners for setup, hold, slew, capacitance and fanout. Magic and KLayout DRC, Netgen LVS and GDS XOR passed. One metal 3 antenna violation remains on instruction bit 20. This research layout failed the strict audit.
+## SKY130A core passed all audited checks
 
-Run the SKY130 physical design workflow to reproduce the current branch. The implementation targets in `asic/implementation.sdc` guide optimization. Independent checks use `asic/signoff.sdc` and `asic/audit.py` across nine timing corners. Historical results below refer to their original commits.
+[GitHub Actions run 52094029430](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/52094029430) built commit `3fa5006` with OpenLane 2.3.10 at 25 MHz. The die outline measures 1.756 mm² and the cells occupy 0.741 mm².
 
+| Check | Verified result |
+|---|---|
+| Routing, Magic and KLayout DRC | 0 errors |
+| Netgen LVS and GDS XOR | 0 mismatches |
+| Antenna and power grid | 0 violations |
+| Slew, capacitance and fanout | 0 violations across nine corners |
+| Setup and hold | 0 violations across nine corners |
 
-A five-stage integer CPU controls 16 signed multiply-accumulate units through memory-mapped registers. The experiment asks how much time a small matrix multiply saves once the processor has moved every input and output.
+Worst setup slack was +7.271872 ns. Worst hold slack was only +0.003002 ns. Recheck timing after any design change. The research core uses external instruction memory. Foundry qualification, packaging and silicon measurements remain outside this work.
 
-[Research report](docs/Research-report.pdf) · [Presentation](docs/Presentation.pptx) · [RTL test results](reports/tests.txt)
+The [workflow](.github/workflows/physical.yml) uses [implementation constraints](asic/implementation.sdc) for optimization and [independent sign-off constraints](asic/signoff.sdc) for the [strict audit](asic/audit.py). Run `python3 asic/audit.py runs/layout/final` after extracting the full results archive.
 
 ## Results
 
@@ -65,11 +72,11 @@ The controller staggers row and column inputs. Term k reaches cell (i,j) at step
 - [ECP5 routing log](reports/route.log) covers the fixed self-test in fpga/demo.sv. Do not flash automatically assigned pins. Supply board constraints and verify the clock and I/O voltages first.
 - [SKY130 mapping log](reports/sky.log) covers the full SoC with an external instruction port. The [mapped simulation](reports/skytest.txt) checks an all-ones product at zero delay.
 - Run scripts/implement.sh with YoWASP Yosys 0.72.0.0.post1310 and nextpnr-ecp5 0.11.1.0.post826 after saving the [SKY130 HD Liberty file](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/master/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib) as build/sky.lib. See [library checksum](asic/sky.sha256).
-- The [physical workflow](.github/workflows/physical.yml) targets the SoC core at 40 ns using OpenLane 2.3.10 and sky130A. Launch it manually in Actions. The sky130-results artifact includes diagnostics even on failure. Check the job conclusion, GDSII, timing reports, Magic DRC and Netgen LVS before citing layout results. See the verified layout below.
+- The [physical workflow](.github/workflows/physical.yml) targets the SoC core at 40 ns using OpenLane 2.3.10 and sky130A. Launch it manually in Actions. The sky130-results artifact includes diagnostics even on failure. Check the job conclusion, GDSII, timing reports, Magic DRC and Netgen LVS before citing layout results. The original layouts below document the starting point.
 
 Optional operand isolation reduced multiplier output transitions by 72.4% in a single-cell 25% duty-cycle experiment. This does not measure total power.
 
-## SKY130 physical design
+## Historical baseline layout
 
 [OpenLane run 51927601560](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/51927601560) produced a routed SoC core from commit 8a4d5f1. The 1.061 mm² floorplan includes 0.375 mm² of instances. The two area figures describe the physical build, which uses a different optimization flow from the standalone mapping experiment.
 
@@ -84,9 +91,9 @@ Optional operand isolation reduced multiplier output transitions by 72.4% in a s
 | Worst setup and hold slack at 40 ns | +18.002 ns and +0.110 ns |
 | Remaining electrical issues | 66 antenna nets, 347 slew violations, 28 capacitance violations |
 
-This is a research layout. Electrical violations remain despite the successful geometry, connectivity and timing checks. See the [metrics](reports/physical/metrics.json), [LVS report](reports/physical/lvs.netgen.rpt) and [GDSII download](https://github.com/bharath-0176/riscv-int8-soc/releases/download/sky130-v1/soc.gds.gz). Verify the decompressed layout with reports/physical/SHA256SUMS. Render the five metal layers with Python and KLayout 0.30.14 using `python asic/render.py soc.gds metal.png`.
+This baseline had electrical violations despite the successful geometry, connectivity and timing checks. See the [metrics](reports/physical/metrics.json), [LVS report](reports/physical/lvs.netgen.rpt) and [GDSII download](https://github.com/bharath-0176/riscv-int8-soc/releases/download/sky130-v1/soc.gds.gz). Verify the decompressed layout with reports/physical/SHA256SUMS. Render the five metal layers with Python and KLayout 0.30.14 using `python asic/render.py soc.gds metal.png`.
 
-## Electrical repair experiment
+## Historical repair experiment
 
 [Run 51934025974](https://github.com/bharath-0176/riscv-int8-soc/actions/runs/51934025974) tested [shorter wire segments, larger repair margins and extra diodes](reports/repair/config.json) with the same RTL and clock. The [second layout](docs/repair.png) passed both DRC tools and Netgen LVS. Its worst setup and hold slack were +9.866 ns and +0.090 ns.
 
