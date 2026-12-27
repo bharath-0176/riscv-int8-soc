@@ -65,3 +65,19 @@ foreach pair $swaps {
     $driver swapMaster $master
 }
 puts "Applied [llength $swaps] driver sizing requests before legalization"
+
+# The instruction input has no local diffusion driver. Shorten its exposed
+# route by moving the first delay cell toward the pad before legalization.
+set blk [ord::get_db_block]
+set port [$blk findBTerm {insn[20]}]
+if {$port ne "NULL" && $port ne ""} {
+    set rect [[lindex [$port getBPins] 0] getBoxes]
+    set box [lindex $rect 0]
+    foreach term [[$port getNet] getITerms] {
+        set inst [$term getInst]
+        if {![string match "hold*" [$inst getName]]} {continue}
+        lassign [$inst getLocation] x y
+        $inst setLocation [expr {($x+2*[$box xMin])/3}] [expr {($y+2*[$box yMin])/3}]
+        puts "Shortened instruction port route to [$inst getName]"
+    }
+}
